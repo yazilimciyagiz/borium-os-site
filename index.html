@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO Meta Etiketleri -->
+    <meta name="description" content="BoriumOS, Debian tabanlı GNOME masaüstü ortamı sunan hızlı, kararlı ve açık kaynaklı bir işletim sistemi projesidir.">
+    <meta name="keywords" content="BoriumOS, işletim sistemi, Linux, Debian, GNOME, açık kaynak, Eurasia">
+    <meta name="author" content="BoriumOS Projesi">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#ffffff">
+
+    <!-- Google Search Console Doğrulama -->
+    <meta name="google-site-verification" content="XgDGnUcIgXC-a_6UWGsvz2B28tFqltY1ZjczG9_LsJ4" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:site_name" content="BoriumOS">
+    <meta property="og:title" content="BoriumOS — Debian GNOME Masaüstü İşletim Sistemi">
+    <meta property="og:description" content="BoriumOS 1.0.0 Eurasia ile sade, kararlı ve üretken Debian GNOME deneyimini keşfet.">
+    <title>BoriumOS — Debian GNOME Masaüstü İşletim Sistemi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        gnomeblue: {
+                            DEFAULT: '#3584E4',
+                            hover: '#1C71D8',
+                            dark: '#62A0EA',
+                            darkhover: '#78AEED'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F6F5F4;
+            --bg-card: #FFFFFF;
+            --text-primary: #1E1E24;
+            --text-secondary: #5E5C64;
+            --border-color: #DEDDDA;
+            --panel-bg: rgba(246, 245, 244, 0.86);
+            --accent: #3584E4;
+        }
+
+        html.dark {
+            --bg-primary: #141418;
+            --bg-secondary: #1B1B22;
+            --bg-card: #22222B;
+            --text-primary: #F4F4F6;
+            --text-secondary: #A9A8B3;
+            --border-color: #32323E;
+            --panel-bg: rgba(20, 20, 24, 0.88);
+            --accent: #62A0EA;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .gnome-glass {
+            background-color: var(--panel-bg);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+        }
+
+        .gnome-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .gnome-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 14px 30px -10px rgba(53, 132, 228, 0.2);
+        }
+
+        html.dark .gnome-card:hover {
+            box-shadow: 0 14px 30px -10px rgba(98, 160, 234, 0.16);
+        }
+
+        @keyframes subtleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-float {
+            animation: subtleFloat 6s ease-in-out infinite;
+        }
+    </style>
+
+    <!-- Anında Tema ve Dil Algılama Betiği (FOUC Önleyici) -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('borium-theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            const savedLang = localStorage.getItem('borium-lang');
+            const browserLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+            const initialLang = savedLang || (browserLang.startsWith('tr') ? 'tr' : 'en');
+            document.documentElement.lang = initialLang;
+        })();
+    </script>
+</head>
+<body class="antialiased selection:bg-[#3584E4] selection:text-white dark:selection:bg-[#62A0EA] dark:selection:text-zinc-950">
+
+    <!-- Üst Gezinme Çubuğu -->
+    <header class="fixed top-0 left-0 right-0 z-50 gnome-glass border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Sol: Marka ve Logo -->
+                <div class="flex items-center gap-6">
+                    <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                        <img 
+                            src="https://i.hizliresim.com/igfa4ghi.png" 
+                            alt="BoriumOS Logo" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/40x40/3584E4/FFFFFF?text=B';"
+                            class="w-9 h-9 object-contain rounded-lg transition-transform duration-300 group-hover:scale-105"
+                        >
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-xl tracking-tight text-zinc-900 dark:text-white">BoriumOS</span>
+                            <span class="hidden sm:inline-block text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded bg-[#3584E4]/10 text-[#3584E4] dark:bg-[#62A0EA]/15 dark:text-[#62A0EA]">
+                                1.0.0 Eurasia
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- Masaüstü Menü Bağlantıları -->
+                    <nav class="hidden md:flex items-center space-x-1">
+                        <a href="#ozellikler" data-i18n="nav_features" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-[#3584E4] dark:hover:text-[#62A0EA] transition-colors">
+                            Özellikler
+                        </a>
+                        <a href="#kesfet" data-i18n="nav_experience" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-[#3584E4] dark:hover:text-[#62A0EA] transition-colors">
+                            GNOME Deneyimi
+                        </a>
+                        <a href="#gereksinimler" data-i18n="nav_requirements" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-[#3584E4] dark:hover:text-[#62A0EA] transition-colors">
+                            Sistem Gereksinimleri
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Sağ: Dil Seçici, Sistem Teması & Hızlı İndir -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <button 
+                        id="lang-toggle-btn" 
+                        type="button"
+                        title="Dil Değiştir / Switch Language"
+                        class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-bold border border-zinc-200 dark:border-zinc-700 bg-white/70 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-200 hover:border-[#3584E4] dark:hover:border-[#62A0EA] transition-all"
+                    >
+                        <i data-lucide="languages" class="w-3.5 h-3.5 text-[#3584E4] dark:text-[#62A0EA]"></i>
+                        <span id="lang-label">TR</span>
+                    </button>
+
+                    <button 
+                        id="theme-toggle-btn" 
+                        type="button"
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-700 bg-white/70 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-200 hover:border-[#3584E4] dark:hover:border-[#62A0EA] transition-all"
+                    >
+                        <i id="theme-icon" data-lucide="monitor" class="w-4 h-4 text-[#3584E4] dark:text-[#62A0EA]"></i>
+                        <span id="theme-label" class="hidden sm:inline">Sistem Teması</span>
+                    </button>
+
+                    <a 
+                        href="#indir-bolumu" 
+                        class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#3584E4] hover:bg-[#1C71D8] dark:bg-[#62A0EA] dark:text-zinc-950 dark:hover:bg-[#78AEED] shadow-sm transition-all"
+                    >
+                        <span data-i18n="nav_get_now">Hemen Edin</span>
+                        <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                    </a>
+
+                    <button 
+                        id="mobile-menu-btn" 
+                        type="button" 
+                        aria-label="Menu"
+                        class="md:hidden p-2.5 rounded-lg text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:outline-none"
+                    >
+                        <i id="mobile-menu-icon" data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#141418]/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2">
+            <a href="#ozellikler" data-i18n="nav_features" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                Özellikler
+            </a>
+            <a href="#kesfet" data-i18n="nav_experience" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                GNOME Deneyimi
+            </a>
+            <a href="#gereksinimler" data-i18n="nav_requirements" class="mobile-nav-link block px-4 py-3 rounded-lg text-base font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                Sistem Gereksinimleri
+            </a>
+            <div class="pt-2">
+                <a href="#indir-bolumu" class="mobile-nav-link flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg text-base font-semibold text-white bg-[#3584E4] dark:bg-[#62A0EA] dark:text-zinc-950">
+                    <span data-i18n="download_btn">BoriumOS İndir</span>
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="pt-16">
+        
+        <!-- HERO BÖLÜMÜ -->
+        <section class="relative overflow-hidden border-b border-zinc-200/70 dark:border-zinc-800/70 bg-gradient-to-b from-zinc-50 to-white dark:from-[#171821] dark:to-[#141418]">
+            <div class="pointer-events-none absolute -top-24 right-0 w-[500px] h-[500px] rounded-full bg-[#3584E4]/10 dark:bg-[#62A0EA]/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute bottom-0 -left-24 w-[400px] h-[400px] rounded-full bg-sky-400/10 dark:bg-indigo-500/10 blur-3xl"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                    
+                    <!-- Sol Kolon: Başlık ve Açıklama -->
+                    <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#3584E4]/10 text-[#3584E4] dark:bg-[#62A0EA]/15 dark:text-[#62A0EA] border border-[#3584E4]/20 dark:border-[#62A0EA]/20">
+                            <span class="w-2 h-2 rounded-full bg-[#3584E4] dark:bg-[#62A0EA] animate-pulse"></span>
+                            <span data-i18n="hero_slogan">Debian Kararlılığı & Modern GNOME</span>
+                        </div>
+
+                        <h1 data-i18n="hero_title" class="text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.12] text-zinc-900 dark:text-white">
+                            Sade, kararlı ve üretken. <br>
+                            <span class="text-[#3584E4] dark:text-[#62A0EA]">BoriumOS GNOME</span> ile tanışın.
+                        </h1>
+
+                        <p data-i18n="hero_desc" class="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            Debian tabanının kanıtlanmış kararlılığını GNOME masaüstü ortamının odaklanmış arayüzü, çalışma alanları ve APT paket ekosistemiyle birleştiren modern işletim sistemi.
+                        </p>
+
+                        <!-- CTA Butonları -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a 
+                                href="#indir-bolumu" 
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg text-base font-semibold text-white bg-[#3584E4] hover:bg-[#1C71D8] dark:bg-[#62A0EA] dark:text-zinc-950 dark:hover:bg-[#78AEED] shadow-lg shadow-[#3584E4]/25 dark:shadow-[#62A0EA]/20 transition-all"
+                            >
+                                <span data-i18n="hero_cta_primary">BoriumOS'i Keşfet ve İndir</span>
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </a>
+                            <a 
+                                href="#ozellikler" 
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-base font-semibold text-zinc-800 dark:text-zinc-200 bg-white dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 hover:border-[#3584E4] dark:hover:border-[#62A0EA] transition-all"
+                            >
+                                <span data-i18n="hero_cta_secondary">Özellikleri İncele</span>
+                            </a>
+                        </div>
+
+                        <!-- Hızlı İstatistikler -->
+                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80 max-w-lg mx-auto lg:mx-0">
+                            <div>
+                                <div class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">59.000+</div>
+                                <div data-i18n="stat_pkgs" class="text-xs text-zinc-500 dark:text-zinc-400">Debian APT Paketi</div>
+                            </div>
+                            <div>
+                                <div data-i18n="stat_desktop_val" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">GNOME</div>
+                                <div data-i18n="stat_desktop" class="text-xs text-zinc-500 dark:text-zinc-400">Varsayılan Masaüstü</div>
+                            </div>
+                            <div>
+                                <div class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">%100</div>
+                                <div data-i18n="stat_free" class="text-xs text-zinc-500 dark:text-zinc-400">Özgür ve Açık Kaynak</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Kolon: Debian GNOME Arayüz Önizlemesi -->
+                    <div class="lg:col-span-6">
+                        <div class="relative mx-auto max-w-2xl animate-float">
+                            <div class="rounded-2xl overflow-hidden border border-zinc-300/90 dark:border-zinc-700/90 shadow-2xl bg-zinc-900 aspect-[16/10] flex flex-col justify-between relative">
+                                
+                                <!-- GNOME Masaüstü Duvar Kağıdı -->
+                                <img 
+                                    src="https://i.hizliresim.com/6al7lv9t.png" 
+                                    alt="BoriumOS GNOME Duvar Kağıdı" 
+                                    onerror="this.onerror=null; this.src='https://placehold.co/960x600/1C2541/FFFFFF?text=BoriumOS+GNOME';"
+                                    class="absolute inset-0 w-full h-full object-cover"
+                                >
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/35 pointer-events-none"></div>
+
+                                <!-- GNOME Üst Panel (Top Bar) -->
+                                <div class="relative z-20 h-7 bg-zinc-950/90 backdrop-blur-md px-3 flex items-center justify-between text-[11px] text-zinc-100 border-b border-white/10">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="px-2 py-0.5 rounded-full bg-white/15 font-semibold text-[10px]" data-i18n="gnome_activities">Etkinlikler</span>
+                                        <span class="text-zinc-300 hidden sm:inline">BoriumOS 1.0.0 Eurasia</span>
+                                    </div>
+                                    <div id="mock-clock" class="font-semibold tracking-tight">14:02</div>
+                                    <div class="flex items-center gap-2 text-zinc-200">
+                                        <i data-lucide="wifi" class="w-3 h-3"></i>
+                                        <i data-lucide="volume-2" class="w-3 h-3"></i>
+                                        <i data-lucide="power" class="w-3 h-3"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Orta Alan: GNOME Dosyalar Penceresi + Sol Dock -->
+                                <div class="relative z-10 flex-1 p-3 sm:p-4 flex items-center justify-between gap-3">
+                                    <!-- Sol GNOME Dock -->
+                                    <div class="hidden sm:flex flex-col items-center gap-2 p-1.5 rounded-2xl bg-zinc-900/75 backdrop-blur-md border border-white/15 shadow-lg">
+                                        <div class="w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center" title="BoriumOS">
+                                            <img src="https://i.hizliresim.com/igfa4ghi.png" alt="Logo" class="w-5 h-5 object-contain">
+                                        </div>
+                                        <div class="w-7 h-7 rounded-xl bg-[#3584E4]/90 text-white flex items-center justify-center" title="Files">
+                                            <i data-lucide="folder" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="w-7 h-7 rounded-xl bg-white/10 text-zinc-200 flex items-center justify-center" title="Terminal">
+                                            <i data-lucide="terminal" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="w-7 h-7 rounded-xl bg-white/10 text-zinc-200 flex items-center justify-center" title="Settings">
+                                            <i data-lucide="settings" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="w-4 h-[1px] bg-white/20 my-0.5"></div>
+                                        <div class="w-7 h-7 rounded-xl bg-white/10 text-white flex items-center justify-center" title="Show Applications">
+                                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- GNOME Pencere Önizlemesi (GTK / Libadwaita Tarzı) -->
+                                    <div class="flex-1 max-w-md mx-auto rounded-xl overflow-hidden border border-white/20 bg-zinc-900/90 backdrop-blur-md text-zinc-100 shadow-2xl">
+                                        <div class="h-8 bg-zinc-800/95 px-3 flex items-center justify-between border-b border-white/10">
+                                            <div class="flex items-center gap-2">
+                                                <img src="https://i.hizliresim.com/igfa4ghi.png" alt="Borium" class="w-4 h-4 object-contain">
+                                                <span class="text-[11px] font-semibold" data-i18n="gnome_win_title">Dosyalar — BoriumOS</span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-600"></span>
+                                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-600"></span>
+                                                <span class="w-2.5 h-2.5 rounded-full bg-[#3584E4]"></span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 grid grid-cols-3 gap-2 text-left text-[10px]">
+                                            <div class="p-2 rounded-lg bg-white/5 border border-white/10">
+                                                <i data-lucide="hard-drive" class="w-4 h-4 text-[#62A0EA] mb-1"></i>
+                                                <div class="font-semibold truncate" data-i18n="gnome_dir_home">Ev Klasörü</div>
+                                                <div class="text-zinc-400">Debian 12</div>
+                                            </div>
+                                            <div class="p-2 rounded-lg bg-white/5 border border-white/10">
+                                                <i data-lucide="package" class="w-4 h-4 text-emerald-400 mb-1"></i>
+                                                <div class="font-semibold truncate" data-i18n="gnome_dir_apt">APT Depoları</div>
+                                                <div class="text-zinc-400">GNOME 43+</div>
+                                            </div>
+                                            <div class="p-2 rounded-lg bg-white/5 border border-white/10">
+                                                <i data-lucide="image" class="w-4 h-4 text-amber-400 mb-1"></i>
+                                                <div class="font-semibold truncate" data-i18n="gnome_dir_bg">Duvar Kağıdı</div>
+                                                <div class="text-zinc-400">Eurasia</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Alt Çalışma Alanı Göstergesi -->
+                                <div class="relative z-20 pb-2.5 flex items-center justify-center gap-2">
+                                    <span class="w-5 h-1.5 rounded-full bg-white"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white/45"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white/45"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white/45"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SÜRÜM NUMARALANDIRMA SİSTEMİ BÖLÜMÜ (1.0.0 Eurasia Açıklaması) -->
+        <section id="surum-sistemi" class="py-12 sm:py-16 border-b border-zinc-200/70 dark:border-zinc-800/70 bg-white dark:bg-[#141418]">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="gnome-card rounded-2xl p-6 sm:p-8 lg:p-10 bg-gradient-to-r from-zinc-50/90 to-white dark:from-[#1B1B22] dark:to-[#22222B]">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                        <div class="space-y-3 lg:max-w-xl">
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-[#3584E4]/10 text-[#3584E4] dark:bg-[#62A0EA]/15 dark:text-[#62A0EA]">
+                                <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                                <span data-i18n="ver_badge">Sürüm Mimarisi</span>
+                            </div>
+                            <h2 data-i18n="ver_title" class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                                Şeffaf ve Anlaşılır Sürüm Yapısı
+                            </h2>
+                            <p data-i18n="ver_desc" class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                BoriumOS güncellemelerini takip etmeyi kolaylaştırmak için tutarlı bir isimlendirme standardı kullanır. Mevcut sürümümüz olan <strong class="text-zinc-900 dark:text-white">1.0.0 Eurasia</strong> yapısı şu anlama gelir:
+                            </p>
+                        </div>
+
+                        <!-- Görsel Sürüm Parçalama Kartları -->
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                            <div class="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700 text-center shadow-sm">
+                                <div class="text-2xl sm:text-3xl font-extrabold text-[#3584E4] dark:text-[#62A0EA]">1</div>
+                                <div data-i18n="ver_major_title" class="text-xs font-bold text-zinc-900 dark:text-white mt-1">Ana Sürüm</div>
+                                <div data-i18n="ver_major_sub" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">Her yıl 1 artar</div>
+                            </div>
+                            <div class="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700 text-center shadow-sm">
+                                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">.0.0</div>
+                                <div data-i18n="ver_patch_title" class="text-xs font-bold text-zinc-900 dark:text-white mt-1">Yama Kodları</div>
+                                <div data-i18n="ver_patch_sub" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">Güncelleme ve hata düzeltmeleri</div>
+                            </div>
+                            <div class="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700 text-center shadow-sm">
+                                <div class="text-lg sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400 py-1">Eurasia</div>
+                                <div data-i18n="ver_code_title" class="text-xs font-bold text-zinc-900 dark:text-white mt-1">Kod Adı</div>
+                                <div data-i18n="ver_code_sub" class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 leading-snug">Sürümün özel kod adı</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÖZELLİKLER BÖLÜMÜ (Debian GNOME ile Uyumlu) -->
+        <section id="ozellikler" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
+                <span data-i18n="feat_badge" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#3584E4] dark:text-[#62A0EA]">Debian GNOME Özellikleri</span>
+                <h2 data-i18n="feat_title" class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                    Kararlı altyapı ve modern GNOME iş akışı
+                </h2>
+                <p data-i18n="feat_desc" class="text-base sm:text-lg text-zinc-600 dark:text-zinc-400">
+                    Debian'ın güvenilir paket tabanını GNOME masaüstünün sade pencere yönetimi, çalışma alanları ve eklenti desteğiyle birleştirir.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Kart 1: Debian Kararlılığı -->
+                <div class="gnome-card rounded-xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#3584E4]/10 dark:bg-[#62A0EA]/15 text-[#3584E4] dark:text-[#62A0EA] flex items-center justify-center mb-6">
+                            <i data-lucide="layers" class="w-6 h-6"></i>
+                        </div>
+                        <h3 data-i18n="f1_title" class="text-xl font-bold text-zinc-900 dark:text-white mb-3">Debian Tabanlı Kararlılık</h3>
+                        <p data-i18n="f1_desc" class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            Kapsamlı testlerden geçmiş Debian paket tabanı ve systemd servis yönetimi sayesinde uzun süreli çalışmalarda kararlılık sunar.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center text-xs font-semibold text-[#3584E4] dark:text-[#62A0EA]">
+                        <span data-i18n="f1_tag">APT Paket Yönetimi</span>
+                    </div>
+                </div>
+
+                <!-- Kart 2: GNOME Masaüstü Ortamı -->
+                <div class="gnome-card rounded-xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#3584E4]/10 dark:bg-[#62A0EA]/15 text-[#3584E4] dark:text-[#62A0EA] flex items-center justify-center mb-6">
+                            <i data-lucide="layout-panel-left" class="w-6 h-6"></i>
+                        </div>
+                        <h3 data-i18n="f2_title" class="text-xl font-bold text-zinc-900 dark:text-white mb-3">Sade ve Odaklanmış GNOME</h3>
+                        <p data-i18n="f2_desc" class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            Etkinlikler görünümü, dinamik çalışma alanları ve birleşik sistem ayarları ile dikkatinizi dağıtmadan çalışmanıza yardımcı olur.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center text-xs font-semibold text-[#3584E4] dark:text-[#62A0EA]">
+                        <span data-i18n="f2_tag">GNOME Shell & Eklenti Desteği</span>
+                    </div>
+                </div>
+
+                <!-- Kart 3: Wayland ve X11 -->
+                <div class="gnome-card rounded-xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#3584E4]/10 dark:bg-[#62A0EA]/15 text-[#3584E4] dark:text-[#62A0EA] flex items-center justify-center mb-6">
+                            <i data-lucide="monitor" class="w-6 h-6"></i>
+                        </div>
+                        <h3 data-i18n="f3_title" class="text-xl font-bold text-zinc-900 dark:text-white mb-3">Wayland ve X11 Oturumları</h3>
+                        <p data-i18n="f3_desc" class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            Modern ekran ölçekleme ve akıcı pencere kompozisyonu için varsayılan olarak Wayland oturumunu destekler; gerektiğinde X11 oturumuna da geçiş yapabilirsiniz.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center text-xs font-semibold text-[#3584E4] dark:text-[#62A0EA]">
+                        <span data-i18n="f3_tag">Fractional Scaling & Dokunmatik Hareketler</span>
+                    </div>
+                </div>
+
+                <!-- Kart 4: Güvenlik ve Gizlilik -->
+                <div class="gnome-card rounded-xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#3584E4]/10 dark:bg-[#62A0EA]/15 text-[#3584E4] dark:text-[#62A0EA] flex items-center justify-center mb-6">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <h3 data-i18n="f4_title" class="text-xl font-bold text-zinc-900 dark:text-white mb-3">Güvenlik ve Erişilebilirlik</h3>
+                        <p data-i18n="f4_desc" class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            Düzenli güvenlik yamaları, AppArmor/kullanıcı yetki ayrımı ve GNOME ekran okuyucu/yüksek kontrast seçenekleriyle güvenli ve erişilebilir bir ortam sunar.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center text-xs font-semibold text-[#3584E4] dark:text-[#62A0EA]">
+                        <span data-i18n="f4_tag">Düzenli Güvenlik Güncellemeleri</span>
+                    </div>
+                </div>
+
+                <!-- Kart 5: Yazılım ve Geliştirme -->
+                <div class="gnome-card rounded-xl p-6 sm:p-8 flex flex-col justify-between md:col-span-2 lg:col-span-2">
+                    <div>
+                        <div class="w-12 h-12 rounded-lg bg-[#3584E4]/10 dark:bg-[#62A0EA]/15 text-[#3584E4] dark:text-[#62A0EA] flex items-center justify-center mb-6">
+                            <i data-lucide="terminal" class="w-6 h-6"></i>
+                        </div>
+                        <h3 data-i18n="f5_title" class="text-xl font-bold text-zinc-900 dark:text-white mb-3">GNOME Yazılım ve Geliştirici Araçları</h3>
+                        <p data-i18n="f5_desc" class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            GNOME Yazılım arayüzü veya doğrudan terminal üzerinden <code>apt</code> ile binlerce pakete erişin; Python, GCC, Git, Docker ve derleyicileri dakikalar içinde kurun.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center text-xs font-semibold text-[#3584E4] dark:text-[#62A0EA]">
+                        <span data-i18n="f5_tag">Debian Depoları & Terminal Odaklı İş Akışı</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ETKİLEŞİMLİ GNOME ÖZELLİK KEŞİF BÖLÜMÜ -->
+        <section id="kesfet" class="py-16 sm:py-24 bg-zinc-50 dark:bg-[#191920] border-y border-zinc-200/80 dark:border-zinc-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
+                    <span data-i18n="exp_badge" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#3584E4] dark:text-[#62A0EA]">GNOME Arayüz Önizlemesi</span>
+                    <h2 data-i18n="exp_title" class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                        GNOME masaüstü iş akışını yakından görün
+                    </h2>
+                </div>
+
+                <!-- Sekme Butonları -->
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-10" role="tablist">
+                    <button 
+                        type="button" 
+                        data-tab="overview"
+                        data-i18n="tab_overview_btn"
+                        class="showcase-tab active px-5 py-3 rounded-lg text-sm font-semibold transition-all bg-[#3584E4] text-white dark:bg-[#62A0EA] dark:text-zinc-950 shadow-md"
+                    >
+                        Etkinlikler & Çalışma Alanları
+                    </button>
+                    <button 
+                        type="button" 
+                        data-tab="apps"
+                        data-i18n="tab_apps_btn"
+                        class="showcase-tab px-5 py-3 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-[#3584E4]"
+                    >
+                        Uygulama Izgarası & Arama
+                    </button>
+                    <button 
+                        type="button" 
+                        data-tab="settings"
+                        data-i18n="tab_settings_btn"
+                        class="showcase-tab px-5 py-3 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:border-[#3584E4]"
+                    >
+                        GNOME Ayarlar & Gece Işığı
+                    </button>
+                </div>
+
+                <!-- Sekme İçerik Kartı -->
+                <div class="gnome-card rounded-2xl p-6 sm:p-10 lg:p-12">
+                    <div id="tab-content-container" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div id="tab-badge" class="inline-block px-3 py-1 rounded-md text-xs font-bold bg-[#3584E4]/10 text-[#3584E4] dark:bg-[#62A0EA]/15 dark:text-[#62A0EA]">
+                                GNOME SHELL
+                            </div>
+                            <h3 id="tab-title" class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                                Dinamik çalışma alanları ile düzenli pencereler
+                            </h3>
+                            <p id="tab-desc" class="text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                                Etkinlikler görünümünde açık pencerelerinizi inceleyebilir, sağdaki çalışma alanları şeridinden yeni çalışma alanlarına geçebilir ve üstteki arama çubuğuyla her şeye ulaşabilirsiniz.
+                            </p>
+                            <ul id="tab-bullets" class="space-y-2.5 pt-2 text-sm text-zinc-700 dark:text-zinc-300"></ul>
+                        </div>
+
+                        <div class="lg:col-span-7">
+                            <div id="tab-visual" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-900 p-4 sm:p-6 min-h-[270px] flex items-center justify-center relative overflow-hidden">
+                                <!-- Dinamik olarak JS ile güncellenir -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SİSTEM GEREKSİNİMLERİ BÖLÜMÜ (Debian GNOME Sistem Gereksinimleri ile Birebir Aynı) -->
+        <section id="gereksinimler" class="py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+                <span data-i18n="req_badge" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-[#3584E4] dark:text-[#62A0EA]">Donanım Uyumluluğu</span>
+                <h2 data-i18n="req_title" class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                    Sistem Gereksinimleri
+                </h2>
+                <p data-i18n="req_desc" class="text-base text-zinc-600 dark:text-zinc-400">
+                    BoriumOS, Debian masaüstü sistem gereksinimleri ile aynı donanım gereksinimlerine sahiptir; minimum kaynaklarla bile kararlı ve akıcı çalışır.
+                </p>
+            </div>
+
+            <div class="gnome-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/60">
+                                <th data-i18n="req_col_comp" class="py-4 px-6 text-sm font-bold text-zinc-900 dark:text-white">Bileşen</th>
+                                <th data-i18n="req_col_min" class="py-4 px-6 text-sm font-bold text-zinc-700 dark:text-zinc-300">Minimum (Debian Standardı)</th>
+                                <th data-i18n="req_col_rec" class="py-4 px-6 text-sm font-bold text-[#3584E4] dark:text-[#62A0EA]">Önerilen Masaüstü</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70 text-sm">
+                            <tr>
+                                <td data-i18n="req_cpu_label" class="py-4 px-6 font-semibold text-zinc-900 dark:text-white">İşlemci (CPU)</td>
+                                <td data-i18n="req_cpu_min" class="py-4 px-6 text-zinc-600 dark:text-zinc-400">1 GHz 64-bit (x86_64 / amd64 veya ARM64) işlemci</td>
+                                <td data-i18n="req_cpu_rec" class="py-4 px-6 text-zinc-800 dark:text-zinc-200 font-medium">1 GHz veya üzeri çok çekirdekli 64-bit işlemci</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="req_ram_label" class="py-4 px-6 font-semibold text-zinc-900 dark:text-white">Bellek (RAM)</td>
+                                <td data-i18n="req_ram_min" class="py-4 px-6 text-zinc-600 dark:text-zinc-400">1 GB RAM (Masaüstü ortamı için minimum)</td>
+                                <td data-i18n="req_ram_rec" class="py-4 px-6 text-zinc-800 dark:text-zinc-200 font-medium">2 GB veya üzeri RAM</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="req_disk_label" class="py-4 px-6 font-semibold text-zinc-900 dark:text-white">Depolama Alanı</td>
+                                <td data-i18n="req_disk_min" class="py-4 px-6 text-zinc-600 dark:text-zinc-400">10 GB boş sabit disk alanı</td>
+                                <td data-i18n="req_disk_rec" class="py-4 px-6 text-zinc-800 dark:text-zinc-200 font-medium">20 GB veya üzeri boş depolama alanı</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="req_gpu_label" class="py-4 px-6 font-semibold text-zinc-900 dark:text-white">Grafik ve Ekran</td>
+                                <td data-i18n="req_gpu_min" class="py-4 px-6 text-zinc-600 dark:text-zinc-400">1024 x 768 çözünürlüklü standart VGA/HDMI ekran</td>
+                                <td data-i18n="req_gpu_rec" class="py-4 px-6 text-zinc-800 dark:text-zinc-200 font-medium">1920 x 1080 (Full HD) ve standart 2D/3D hızlandırma</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="req_media_label" class="py-4 px-6 font-semibold text-zinc-900 dark:text-white">Kurulum ve Ağ</td>
+                                <td data-i18n="req_media_min" class="py-4 px-6 text-zinc-600 dark:text-zinc-400">Önyüklenebilir USB bellek veya DVD sürücüsü</td>
+                                <td data-i18n="req_media_rec" class="py-4 px-6 text-zinc-800 dark:text-zinc-200 font-medium">USB bağlantı noktası ve paket güncellemeleri için internet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- EN ALT İNDİRME BÖLÜMÜ -->
+        <section id="indir-bolumu" class="py-20 sm:py-28 relative overflow-hidden bg-gradient-to-br from-[#3584E4] via-[#1C71D8] to-[#1A5FB4] dark:from-[#1B2B44] dark:via-[#1E3352] dark:to-[#132238] text-white">
+            <div class="pointer-events-none absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+            <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+                <div class="inline-flex items-center justify-center p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg">
+                    <img 
+                        src="https://i.hizliresim.com/igfa4ghi.png" 
+                        alt="BoriumOS Logo" 
+                        onerror="this.onerror=null; this.src='https://placehold.co/64x64/FFFFFF/3584E4?text=B';"
+                        class="w-16 h-16 object-contain"
+                    >
+                </div>
+
+                <h2 data-i18n="dl_title" class="text-3xl sm:text-5xl font-extrabold tracking-tight">
+                    BoriumOS Debian GNOME sürümünü indirmeye hazır mısınız?
+                </h2>
+
+                <p data-i18n="dl_desc" class="text-base sm:text-xl text-blue-100 max-w-2xl mx-auto leading-relaxed">
+                    BoriumOS 1.0.0 Eurasia ISO kalıbını hemen indirin, USB belleğinize yazdırın ve Debian tabanlı GNOME masaüstü ortamını deneyimleyin.
+                </p>
+
+                <div class="pt-2 flex flex-col items-center justify-center gap-4">
+                    <a 
+                        href="https://drive.google.com/file/d/1Z3i5IhNRk5WNKq6PvnlP0-NDR4a_GnZq/view?usp=drive_link" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        class="group inline-flex items-center justify-center gap-3 px-10 py-4 sm:py-5 rounded-xl text-lg sm:text-xl font-bold text-[#1C71D8] bg-white hover:bg-zinc-100 active:scale-[0.99] shadow-2xl shadow-black/25 transition-all duration-200"
+                    >
+                        <i data-lucide="download" class="w-6 h-6 transition-transform duration-300 group-hover:translate-y-0.5"></i>
+                        <span data-i18n="download_btn">BoriumOS İndir</span>
+                    </a>
+                    <span data-i18n="dl_meta" class="text-xs sm:text-sm text-blue-100/80">
+                        Sürüm 1.0.0 Eurasia (64-Bit • Debian GNOME) • Ücretsiz İndirme
+                    </span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ALT BİLGİ (Footer) -->
+    <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0E0E12] text-zinc-600 dark:text-zinc-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <img 
+                    src="https://i.hizliresim.com/igfa4ghi.png" 
+                    alt="BoriumOS" 
+                    class="w-7 h-7 object-contain rounded"
+                >
+                <span class="font-bold text-zinc-900 dark:text-white">BoriumOS</span>
+                <span class="text-xs text-zinc-400">|</span>
+                <span data-i18n="footer_tagline" class="text-xs sm:text-sm">Debian GNOME Masaüstü İşletim Sistemi</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm">
+                <a href="#ozellikler" data-i18n="nav_features" class="hover:text-[#3584E4] dark:hover:text-[#62A0EA] transition-colors">Özellikler</a>
+                <a href="#kesfet" data-i18n="footer_ui" class="hover:text-[#3584E4] dark:hover:text-[#62A0EA] transition-colors">GNOME Arayüzü</a>
+                <a href="#gereksinimler" data-i18n="nav_requirements" class="hover:text-[#3584E4] dark:hover:text-[#62A0EA] transition-colors">Sistem Gereksinimleri</a>
+                <a href="https://drive.google.com/file/d/1Z3i5IhNRk5WNKq6PvnlP0-NDR4a_GnZq/view?usp=drive_link" target="_blank" rel="noopener noreferrer" data-i18n="download_btn" class="font-semibold text-[#3584E4] dark:text-[#62A0EA] hover:underline">BoriumOS İndir</a>
+            </div>
+
+            <div data-i18n="footer_copy" class="text-xs text-zinc-500 dark:text-zinc-500">
+                &copy; 2026 BoriumOS Projesi. Tüm hakları saklıdır.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Etkileşim, Otomatik Dil ve Tema Yönetimi Betikleri -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            const i18n = {
+                tr: {
+                    page_title: 'BoriumOS — Debian GNOME Masaüstü İşletim Sistemi',
+                    nav_features: 'Özellikler',
+                    nav_experience: 'GNOME Deneyimi',
+                    nav_requirements: 'Sistem Gereksinimleri',
+                    nav_get_now: 'Hemen Edin',
+                    download_btn: 'BoriumOS İndir',
+                    theme_system: 'Sistem Teması',
+                    theme_dark: 'Koyu Tema',
+                    theme_light: 'Açık Tema',
+                    hero_slogan: 'Debian Kararlılığı & Modern GNOME',
+                    hero_title: 'Sade, kararlı ve üretken. <br><span class="text-[#3584E4] dark:text-[#62A0EA]">BoriumOS GNOME</span> ile tanışın.',
+                    hero_desc: 'Debian tabanının kanıtlanmış kararlılığını GNOME masaüstü ortamının odaklanmış arayüzü, çalışma alanları ve APT paket ekosistemiyle birleştiren modern işletim sistemi.',
+                    hero_cta_primary: 'BoriumOS\'i Keşfet ve İndir',
+                    hero_cta_secondary: 'Özellikleri İncele',
+                    stat_pkgs: 'Debian APT Paketi',
+                    stat_desktop_val: 'GNOME',
+                    stat_desktop: 'Varsayılan Masaüstü',
+                    stat_free: 'Özgür ve Açık Kaynak',
+                    gnome_activities: 'Etkinlikler',
+                    gnome_win_title: 'Dosyalar — BoriumOS',
+                    gnome_dir_home: 'Ev Klasörü',
+                    gnome_dir_apt: 'APT Depoları',
+                    gnome_dir_bg: 'Duvar Kağıdı',
+                    ver_badge: 'Sürüm Mimarisi',
+                    ver_title: 'Şeffaf ve Anlaşılır Sürüm Yapısı',
+                    ver_desc: 'BoriumOS güncellemelerini takip etmeyi kolaylaştırmak için tutarlı bir isimlendirme standardı kullanır. Mevcut sürümümüz olan <strong class="text-zinc-900 dark:text-white">1.0.0 Eurasia</strong> yapısı şu anlama gelir:',
+                    ver_major_title: 'Ana Sürüm',
+                    ver_major_sub: 'Her yıl 1 artar',
+                    ver_patch_title: 'Yama Kodları',
+                    ver_patch_sub: 'Güncelleme ve hata düzeltmeleri',
+                    ver_code_title: 'Kod Adı',
+                    ver_code_sub: 'Sürümün özel kod adı',
+                    feat_badge: 'Debian GNOME Özellikleri',
+                    feat_title: 'Kararlı altyapı ve modern GNOME iş akışı',
+                    feat_desc: 'Debian\'ın güvenilir paket tabanını GNOME masaüstünün sade pencere yönetimi, çalışma alanları ve eklenti desteğiyle birleştirir.',
+                    f1_title: 'Debian Tabanlı Kararlılık',
+                    f1_desc: 'Kapsamlı testlerden geçmiş Debian paket tabanı ve systemd servis yönetimi sayesinde uzun süreli çalışmalarda kararlılık sunar.',
+                    f1_tag: 'APT Paket Yönetimi',
+                    f2_title: 'Sade ve Odaklanmış GNOME',
+                    f2_desc: 'Etkinlikler görünümü, dinamik çalışma alanları ve birleşik sistem ayarları ile dikkatinizi dağıtmadan çalışmanıza yardımcı olur.',
+                    f2_tag: 'GNOME Shell & Eklenti Desteği',
+                    f3_title: 'Wayland ve X11 Oturumları',
+                    f3_desc: 'Modern ekran ölçekleme ve akıcı pencere kompozisyonu için varsayılan olarak Wayland oturumunu destekler; gerektiğinde X11 oturumuna da geçiş yapabilirsiniz.',
+                    f3_tag: 'Fractional Scaling & Dokunmatik Hareketler',
+                    f4_title: 'Güvenlik ve Erişilebilirlik',
+                    f4_desc: 'Düzenli güvenlik yamaları, kullanıcı yetki ayrımı ve GNOME ekran okuyucu/yüksek kontrast seçenekleriyle güvenli ve erişilebilir bir ortam sunar.',
+                    f4_tag: 'Düzenli Güvenlik Güncellemeleri',
+                    f5_title: 'GNOME Yazılım ve Geliştirici Araçları',
+                    f5_desc: 'GNOME Yazılım arayüzü veya doğrudan terminal üzerinden <code>apt</code> ile binlerce pakete erişin; Python, GCC, Git ve geliştirme araçlarını kolayca kurun.',
+                    f5_tag: 'Debian Depoları & Terminal Odaklı İş Akışı',
+                    exp_badge: 'GNOME Arayüz Önizlemesi',
+                    exp_title: 'GNOME masaüstü iş akışını yakından görün',
+                    tab_overview_btn: 'Etkinlikler & Çalışma Alanları',
+                    tab_apps_btn: 'Uygulama Izgarası & Arama',
+                    tab_settings_btn: 'GNOME Ayarlar & Gece Işığı',
+                    req_badge: 'Donanım Uyumluluğu',
+                    req_title: 'Sistem Gereksinimleri',
+                    req_desc: 'BoriumOS, Debian masaüstü sistem gereksinimleri ile aynı donanım gereksinimlerine sahiptir; minimum kaynaklarla bile kararlı ve akıcı çalışır.',
+                    req_col_comp: 'Bileşen',
+                    req_col_min: 'Minimum (Debian Standardı)',
+                    req_col_rec: 'Önerilen Masaüstü',
+                    req_cpu_label: 'İşlemci (CPU)',
+                    req_cpu_min: '1 GHz 64-bit (x86_64 / amd64 veya ARM64) işlemci',
+                    req_cpu_rec: '1 GHz veya üzeri çok çekirdekli 64-bit işlemci',
+                    req_ram_label: 'Bellek (RAM)',
+                    req_ram_min: '1 GB RAM (Masaüstü ortamı için minimum)',
+                    req_ram_rec: '2 GB veya üzeri RAM',
+                    req_disk_label: 'Depolama Alanı',
+                    req_disk_min: '10 GB boş sabit disk alanı',
+                    req_disk_rec: '20 GB veya üzeri boş depolama alanı',
+                    req_gpu_label: 'Grafik ve Ekran',
+                    req_gpu_min: '1024 x 768 çözünürlüklü standart VGA/HDMI ekran',
+                    req_gpu_rec: '1920 x 1080 (Full HD) ve standart 2D/3D hızlandırma',
+                    req_media_label: 'Kurulum ve Ağ',
+                    req_media_min: 'Önyüklenebilir USB bellek veya DVD sürücüsü',
+                    req_media_rec: 'USB bağlantı noktası ve paket güncellemeleri için internet',
+                    dl_title: 'BoriumOS Debian GNOME sürümünü indirmeye hazır mısınız?',
+                    dl_desc: 'BoriumOS 1.0.0 Eurasia ISO kalıbını hemen indirin, USB belleğinize yazdırın ve Debian tabanlı GNOME masaüstü ortamını deneyimleyin.',
+                    dl_meta: 'Sürüm 1.0.0 Eurasia (64-Bit • Debian GNOME) • Ücretsiz İndirme',
+                    footer_tagline: 'Debian GNOME Masaüstü İşletim Sistemi',
+                    footer_ui: 'GNOME Arayüzü',
+                    footer_copy: '© 2026 BoriumOS Projesi. Tüm hakları saklıdır.'
+                },
+                en: {
+                    page_title: 'BoriumOS — Debian GNOME Desktop Operating System',
+                    nav_features: 'Features',
+                    nav_experience: 'GNOME Experience',
+                    nav_requirements: 'System Requirements',
+                    nav_get_now: 'Get Now',
+                    download_btn: 'Download BoriumOS',
+                    theme_system: 'System Theme',
+                    theme_dark: 'Dark Theme',
+                    theme_light: 'Light Theme',
+                    hero_slogan: 'Debian Stability & Modern GNOME',
+                    hero_title: 'Clean, stable, and productive. <br>Meet <span class="text-[#3584E4] dark:text-[#62A0EA]">BoriumOS GNOME</span>.',
+                    hero_desc: 'A modern desktop operating system combining Debian\'s proven stability with GNOME\'s focused workflow, workspaces, and APT package ecosystem.',
+                    hero_cta_primary: 'Explore & Download BoriumOS',
+                    hero_cta_secondary: 'Explore Features',
+                    stat_pkgs: 'Debian APT Packages',
+                    stat_desktop_val: 'GNOME',
+                    stat_desktop: 'Default Desktop',
+                    stat_free: 'Free & Open Source',
+                    gnome_activities: 'Activities',
+                    gnome_win_title: 'Files — BoriumOS',
+                    gnome_dir_home: 'Home',
+                    gnome_dir_apt: 'APT Sources',
+                    gnome_dir_bg: 'Wallpaper',
+                    ver_badge: 'Release Architecture',
+                    ver_title: 'Transparent and Clear Versioning',
+                    ver_desc: 'BoriumOS uses a consistent naming standard to make tracking updates effortless. Our current release <strong class="text-zinc-900 dark:text-white">1.0.0 Eurasia</strong> stands for:',
+                    ver_major_title: 'Major Version',
+                    ver_major_sub: 'Increases by 1 every year',
+                    ver_patch_title: 'Patch Codes',
+                    ver_patch_sub: 'Updates & bug fixes',
+                    ver_code_title: 'Codename',
+                    ver_code_sub: 'Release codename',
+                    feat_badge: 'Debian GNOME Features',
+                    feat_title: 'Reliable foundation and modern GNOME workflow',
+                    feat_desc: 'Combines Debian\'s tested package base with GNOME\'s clean window management, workspaces, and extension support.',
+                    f1_title: 'Debian-Based Stability',
+                    f1_desc: 'Delivers reliability over long sessions thanks to Debian\'s well-tested package repositories and systemd service management.',
+                    f1_tag: 'APT Package Management',
+                    f2_title: 'Clean & Focused GNOME',
+                    f2_desc: 'Helps you stay focused with the Activities overview, dynamic workspaces, and unified system settings.',
+                    f2_tag: 'GNOME Shell & Extension Support',
+                    f3_title: 'Wayland & X11 Sessions',
+                    f3_desc: 'Supports Wayland by default for modern display scaling and smooth compositing, with X11 session support available when needed.',
+                    f3_tag: 'Fractional Scaling & Touch Gestures',
+                    f4_title: 'Security & Accessibility',
+                    f4_desc: 'Provides a secure and accessible environment with regular security updates, user privilege separation, and GNOME accessibility tools.',
+                    f4_tag: 'Regular Security Updates',
+                    f5_title: 'GNOME Software & Dev Tools',
+                    f5_desc: 'Browse packages in GNOME Software or use <code>apt</code> in the terminal to install Python, GCC, Git, and development tools quickly.',
+                    f5_tag: 'Debian Repositories & Terminal Workflow',
+                    exp_badge: 'GNOME UI Preview',
+                    exp_title: 'Take a closer look at the GNOME desktop workflow',
+                    tab_overview_btn: 'Activities & Workspaces',
+                    tab_apps_btn: 'App Grid & Search',
+                    tab_settings_btn: 'GNOME Settings & Night Light',
+                    req_badge: 'Hardware Compatibility',
+                    req_title: 'System Requirements',
+                    req_desc: 'BoriumOS shares the exact same hardware requirements as standard Debian desktop systems, running smoothly even on minimal resources.',
+                    req_col_comp: 'Component',
+                    req_col_min: 'Minimum (Debian Standard)',
+                    req_col_rec: 'Recommended Desktop',
+                    req_cpu_label: 'Processor (CPU)',
+                    req_cpu_min: '1 GHz 64-bit (x86_64 / amd64 or ARM64) processor',
+                    req_cpu_rec: '1 GHz or faster multi-core 64-bit processor',
+                    req_ram_label: 'Memory (RAM)',
+                    req_ram_min: '1 GB RAM (Minimum for desktop environment)',
+                    req_ram_rec: '2 GB or more RAM',
+                    req_disk_label: 'Storage Space',
+                    req_disk_min: '10 GB free hard drive space',
+                    req_disk_rec: '20 GB or more free storage space',
+                    req_gpu_label: 'Graphics & Display',
+                    req_gpu_min: '1024 x 768 display supporting standard VGA/HDMI',
+                    req_gpu_rec: '1920 x 1080 (Full HD) & standard 2D/3D acceleration',
+                    req_media_label: 'Installation & Network',
+                    req_media_min: 'Bootable USB flash drive or DVD drive',
+                    req_media_rec: 'USB port and internet connection for package updates',
+                    dl_title: 'Ready to download BoriumOS Debian GNOME?',
+                    dl_desc: 'Download the BoriumOS 1.0.0 Eurasia ISO image, flash it to a USB drive, and experience the Debian GNOME desktop.',
+                    dl_meta: 'Version 1.0.0 Eurasia (64-Bit • Debian GNOME) • Free Download',
+                    footer_tagline: 'Debian GNOME Desktop Operating System',
+                    footer_ui: 'GNOME UI',
+                    footer_copy: '© 2026 BoriumOS Project. All rights reserved.'
+                }
+            };
+
+            const tabData = {
+                tr: {
+                    overview: {
+                        badge: 'GNOME SHELL',
+                        title: 'Dinamik çalışma alanları ile düzenli pencereler',
+                        desc: 'Etkinlikler görünümünde açık pencerelerinizi inceleyebilir, sağdaki çalışma alanları şeridinden yeni çalışma alanlarına geçebilir ve üstteki arama çubuğuyla her şeye ulaşabilirsiniz.',
+                        bullets: [
+                            'İhtiyaç duydukça genişleyen dinamik çalışma alanları',
+                            'Tek tuşla pencere ve uygulama genel bakışı'
+                        ],
+                        visual: `
+                            <img src="https://i.hizliresim.com/6al7lv9t.png" alt="GNOME Çalışma Alanları" class="absolute inset-0 w-full h-full object-cover opacity-25">
+                            <div class="relative z-10 w-full max-w-md space-y-3">
+                                <div class="grid grid-cols-12 gap-3 items-center">
+                                    <div class="col-span-9 grid grid-cols-2 gap-2.5">
+                                        <div class="p-3 rounded-xl bg-zinc-800/95 border border-[#62A0EA] text-white shadow-lg">
+                                            <div class="text-[11px] font-bold text-[#62A0EA]">Çalışma Alanı 1</div>
+                                            <div class="text-xs font-semibold mt-1">GNOME Terminal</div>
+                                            <div class="text-[10px] text-zinc-400 mt-0.5">sudo apt update</div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 text-white shadow">
+                                            <div class="text-[11px] font-bold text-zinc-300">Çalışma Alanı 2</div>
+                                            <div class="text-xs font-semibold mt-1">Tarayıcı & Dosyalar</div>
+                                            <div class="text-[10px] text-zinc-400 mt-0.5">2 açık pencere</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-span-3 flex flex-col gap-2 bg-zinc-950/80 p-2 rounded-xl border border-white/10">
+                                        <div class="h-6 rounded bg-[#3584E4] text-[10px] font-bold text-white flex items-center justify-center">1</div>
+                                        <div class="h-6 rounded bg-white/10 text-[10px] text-zinc-300 flex items-center justify-center">2</div>
+                                        <div class="h-6 rounded bg-white/5 text-[10px] text-zinc-500 flex items-center justify-center">+</div>
+                                    </div>
+                                </div>
+                                <div class="text-center text-xs text-zinc-300">
+                                    Kısayol: <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-600 font-mono">Super</kbd> tuşu ile Etkinlikler görünümü
+                                </div>
+                            </div>
+                        `
+                    },
+                    apps: {
+                        badge: 'UYGULAMALAR',
+                        title: 'Tüm uygulamalar ve hızlı arama tek ekranda',
+                        desc: 'Uygulamalar görünümü yüklü programlarınızı düzenli sayfalarda sunar; yazmaya başladığınız anda uygulamaları, ayarları ve dosyaları anında filtreler.',
+                        bullets: [
+                            'Klavye odaklı hızlı arama ve uygulama başlatma',
+                            'Debian depolarından kurulan GUI ve terminal araçları'
+                        ],
+                        visual: `
+                            <img src="https://i.hizliresim.com/6al7lv9t.png" alt="GNOME Uygulamalar" class="absolute inset-0 w-full h-full object-cover opacity-20">
+                            <div class="relative z-10 w-full max-w-md space-y-4">
+                                <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-800/95 border border-white/15 text-xs text-zinc-300 shadow">
+                                    <i data-lucide="search" class="w-4 h-4 text-[#62A0EA]"></i>
+                                    <span>GNOME Yazılım, Terminal, Ayarlar...</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3 text-center text-white">
+                                    <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 flex flex-col items-center gap-1.5">
+                                        <img src="https://i.hizliresim.com/igfa4ghi.png" alt="Borium" class="w-7 h-7 object-contain">
+                                        <span class="text-[11px] font-medium">BoriumOS</span>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 flex flex-col items-center gap-1.5">
+                                        <i data-lucide="package" class="w-7 h-7 text-[#62A0EA]"></i>
+                                        <span class="text-[11px] font-medium">Yazılım</span>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 flex flex-col items-center gap-1.5">
+                                        <i data-lucide="terminal" class="w-7 h-7 text-emerald-400"></i>
+                                        <span class="text-[11px] font-medium">Terminal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    },
+                    settings: {
+                        badge: 'SİSTEM AYARLARI',
+                        title: 'Merkezi GNOME Ayarlar paneli',
+                        desc: 'Ağ, ses, ekran ölçekleme, kullanıcı hesapları, güç profilleri ve Gece Işığı ayarlarına tek bir sade kontrol merkezinden erişin.',
+                        bullets: [
+                            'Ekran çözünürlüğü, ölçekleme ve Gece Işığı kontrolü',
+                            'Dengeli, Performans ve Güç Tasarrufu profilleri'
+                        ],
+                        visual: `
+                            <img src="https://i.hizliresim.com/6al7lv9t.png" alt="GNOME Ayarlar" class="absolute inset-0 w-full h-full object-cover opacity-20">
+                            <div class="relative z-10 w-full max-w-md rounded-xl bg-zinc-900/95 border border-white/15 p-4 text-white space-y-3 shadow-xl">
+                                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                                    <span class="text-xs font-bold flex items-center gap-2">
+                                        <i data-lucide="sliders" class="w-4 h-4 text-[#62A0EA]"></i>
+                                        GNOME Ayarlar — Ekran & Güç
+                                    </span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#3584E4]/25 text-[#62A0EA]">Debian 12</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs py-1">
+                                    <span class="text-zinc-300">Gece Işığı (Night Light)</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#3584E4] text-[10px] font-semibold">Açık</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs py-1">
+                                    <span class="text-zinc-300">Güç Modu</span>
+                                    <span class="text-zinc-400 text-[11px]">Dengeli</span>
+                                </div>
+                            </div>
+                        `
+                    }
+                },
+                en: {
+                    overview: {
+                        badge: 'GNOME SHELL',
+                        title: 'Organized windows with dynamic workspaces',
+                        desc: 'Inspect open windows in the Activities overview, switch across workspaces on the right, and reach apps or files quickly using the top search bar.',
+                        bullets: [
+                            'Dynamic workspaces that expand as you work',
+                            'Instant window and workspace overview'
+                        ],
+                        visual: `
+                            <img src="https://i.hizliresim.com/6al7lv9t.png" alt="GNOME Workspaces" class="absolute inset-0 w-full h-full object-cover opacity-25">
+                            <div class="relative z-10 w-full max-w-md space-y-3">
+                                <div class="grid grid-cols-12 gap-3 items-center">
+                                    <div class="col-span-9 grid grid-cols-2 gap-2.5">
+                                        <div class="p-3 rounded-xl bg-zinc-800/95 border border-[#62A0EA] text-white shadow-lg">
+                                            <div class="text-[11px] font-bold text-[#62A0EA]">Workspace 1</div>
+                                            <div class="text-xs font-semibold mt-1">GNOME Terminal</div>
+                                            <div class="text-[10px] text-zinc-400 mt-0.5">sudo apt update</div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 text-white shadow">
+                                            <div class="text-[11px] font-bold text-zinc-300">Workspace 2</div>
+                                            <div class="text-xs font-semibold mt-1">Browser & Files</div>
+                                            <div class="text-[10px] text-zinc-400 mt-0.5">2 open windows</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-span-3 flex flex-col gap-2 bg-zinc-950/80 p-2 rounded-xl border border-white/10">
+                                        <div class="h-6 rounded bg-[#3584E4] text-[10px] font-bold text-white flex items-center justify-center">1</div>
+                                        <div class="h-6 rounded bg-white/10 text-[10px] text-zinc-300 flex items-center justify-center">2</div>
+                                        <div class="h-6 rounded bg-white/5 text-[10px] text-zinc-500 flex items-center justify-center">+</div>
+                                    </div>
+                                </div>
+                                <div class="text-center text-xs text-zinc-300">
+                                    Shortcut: Press <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-600 font-mono">Super</kbd> for Activities
+                                </div>
+                            </div>
+                        `
+                    },
+                    apps: {
+                        badge: 'APPLICATIONS',
+                        title: 'All applications and instant search in one view',
+                        desc: 'The Applications grid organizes installed apps cleanly and filters applications, settings, and files as soon as you start typing.',
+                        bullets: [
+                            'Keyboard-first search and app launcher',
+                            'GUI and terminal tools from Debian repositories'
+                        ],
+                        visual: `
+                            <img src="https://i.hizliresim.com/6al7lv9t.png" alt="GNOME Applications" class="absolute inset-0 w-full h-full object-cover opacity-20">
+                            <div class="relative z-10 w-full max-w-md space-y-4">
+                                <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-800/95 border border-white/15 text-xs text-zinc-300 shadow">
+                                    <i data-lucide="search" class="w-4 h-4 text-[#62A0EA]"></i>
+                                    <span>GNOME Software, Terminal, Settings...</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3 text-center text-white">
+                                    <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 flex flex-col items-center gap-1.5">
+                                        <img src="https://i.hizliresim.com/igfa4ghi.png" alt="Borium" class="w-7 h-7 object-contain">
+                                        <span class="text-[11px] font-medium">BoriumOS</span>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 flex flex-col items-center gap-1.5">
+                                        <i data-lucide="package" class="w-7 h-7 text-[#62A0EA]"></i>
+                                        <span class="text-[11px] font-medium">Software</span>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-zinc-800/90 border border-white/10 flex flex-col items-center gap-1.5">
+                                        <i data-lucide="terminal" class="w-7 h-7 text-emerald-400"></i>
+                                        <span class="text-[11px] font-medium">Terminal</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `
+                    },
+                    settings: {
+                        badge: 'SYSTEM SETTINGS',
+                        title: 'Unified GNOME Settings control center',
+                        desc: 'Access network, sound, display scaling, user accounts, power profiles, and Night Light controls from a single clean settings app.',
+                        bullets: [
+                            'Display resolution, scaling, and Night Light controls',
+                            'Balanced, Performance, and Power Saver profiles'
+                        ],
+                        visual: `
+                            <img src="https://i.hizliresim.com/6al7lv9t.png" alt="GNOME Settings" class="absolute inset-0 w-full h-full object-cover opacity-20">
+                            <div class="relative z-10 w-full max-w-md rounded-xl bg-zinc-900/95 border border-white/15 p-4 text-white space-y-3 shadow-xl">
+                                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                                    <span class="text-xs font-bold flex items-center gap-2">
+                                        <i data-lucide="sliders" class="w-4 h-4 text-[#62A0EA]"></i>
+                                        GNOME Settings — Display & Power
+                                    </span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#3584E4]/25 text-[#62A0EA]">Debian 12</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs py-1">
+                                    <span class="text-zinc-300">Night Light</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-[#3584E4] text-[10px] font-semibold">On</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs py-1">
+                                    <span class="text-zinc-300">Power Mode</span>
+                                    <span class="text-zinc-400 text-[11px]">Balanced</span>
+                                </div>
+                            </div>
+                        `
+                    }
+                }
+            };
+
+            const browserLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+            let currentLang = localStorage.getItem('borium-lang') || (browserLang.startsWith('tr') ? 'tr' : 'en');
+            let activeTabKey = 'overview';
+
+            const langToggleBtn = document.getElementById('lang-toggle-btn');
+            const langLabel = document.getElementById('lang-label');
+
+            function applyLanguage(lang) {
+                currentLang = lang;
+                document.documentElement.lang = lang;
+                langLabel.textContent = lang.toUpperCase();
+
+                const dict = i18n[lang];
+                if (!dict) return;
+
+                document.title = dict.page_title;
+
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (dict[key]) {
+                        el.innerHTML = dict[key];
+                    }
+                });
+
+                updateThemeLabelText();
+                renderTab(activeTabKey);
+            }
+
+            langToggleBtn.addEventListener('click', () => {
+                const nextLang = currentLang === 'tr' ? 'en' : 'tr';
+                localStorage.setItem('borium-lang', nextLang);
+                applyLanguage(nextLang);
+            });
+
+            const htmlEl = document.documentElement;
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeLabel = document.getElementById('theme-label');
+            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+            let currentMode = localStorage.getItem('borium-theme') || 'system';
+
+            function updateThemeLabelText() {
+                const dict = i18n[currentLang];
+                if (currentMode === 'system') {
+                    themeLabel.textContent = dict.theme_system;
+                } else if (currentMode === 'dark') {
+                    themeLabel.textContent = dict.theme_dark;
+                } else {
+                    themeLabel.textContent = dict.theme_light;
+                }
+            }
+
+            function applyTheme(mode) {
+                currentMode = mode;
+                if (mode === 'system') {
+                    localStorage.removeItem('borium-theme');
+                    if (mediaQuery.matches) {
+                        htmlEl.classList.add('dark');
+                    } else {
+                        htmlEl.classList.remove('dark');
+                    }
+                    updateThemeIcon('monitor');
+                } else if (mode === 'dark') {
+                    localStorage.setItem('borium-theme', 'dark');
+                    htmlEl.classList.add('dark');
+                    updateThemeIcon('moon');
+                } else {
+                    localStorage.setItem('borium-theme', 'light');
+                    htmlEl.classList.remove('dark');
+                    updateThemeIcon('sun');
+                }
+                updateThemeLabelText();
+            }
+
+            function updateThemeIcon(iconName) {
+                const iconContainer = document.getElementById('theme-icon');
+                if (iconContainer && window.lucide) {
+                    iconContainer.setAttribute('data-lucide', iconName);
+                    lucide.createIcons();
+                }
+            }
+
+            applyTheme(currentMode);
+
+            mediaQuery.addEventListener('change', () => {
+                if (!localStorage.getItem('borium-theme')) {
+                    if (mediaQuery.matches) {
+                        htmlEl.classList.add('dark');
+                    } else {
+                        htmlEl.classList.remove('dark');
+                    }
+                }
+            });
+
+            themeToggleBtn.addEventListener('click', () => {
+                if (currentMode === 'system') {
+                    applyTheme('light');
+                } else if (currentMode === 'light') {
+                    applyTheme('dark');
+                } else {
+                    applyTheme('system');
+                }
+            });
+
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            const tabs = document.querySelectorAll('.showcase-tab');
+            const badgeEl = document.getElementById('tab-badge');
+            const titleEl = document.getElementById('tab-title');
+            const descEl = document.getElementById('tab-desc');
+            const bulletsEl = document.getElementById('tab-bullets');
+            const visualEl = document.getElementById('tab-visual');
+
+            function renderTab(key) {
+                activeTabKey = key;
+                const data = tabData[currentLang][key];
+                if (!data) return;
+
+                badgeEl.textContent = data.badge;
+                titleEl.textContent = data.title;
+                descEl.textContent = data.desc;
+                bulletsEl.innerHTML = data.bullets.map(item => `
+                    <li class="flex items-center gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#3584E4] dark:text-[#62A0EA] shrink-0"></i>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+                visualEl.innerHTML = data.visual;
+
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }
+
+            tabs.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.classList.remove('active', 'bg-[#3584E4]', 'text-white', 'dark:bg-[#62A0EA]', 'dark:text-zinc-950', 'shadow-md');
+                        t.classList.add('bg-white', 'dark:bg-zinc-800', 'text-zinc-700', 'dark:text-zinc-300', 'border', 'border-zinc-200', 'dark:border-zinc-700');
+                    });
+                    btn.classList.add('active', 'bg-[#3584E4]', 'text-white', 'dark:bg-[#62A0EA]', 'dark:text-zinc-950', 'shadow-md');
+                    btn.classList.remove('bg-white', 'dark:bg-zinc-800', 'text-zinc-700', 'dark:text-zinc-300', 'border', 'border-zinc-200', 'dark:border-zinc-700');
+                    renderTab(btn.getAttribute('data-tab'));
+                });
+            });
+
+            applyLanguage(currentLang);
+
+            function updateClock() {
+                const clockEl = document.getElementById('mock-clock');
+                if (!clockEl) return;
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                clockEl.textContent = `${hours}:${minutes}`;
+            }
+            updateClock();
+            setInterval(updateClock, 30000);
+        });
+    </script>
+</body>
+</html>
